@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Βεβαίωση Παραλαβής B2G</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Section 1: UBL 2.1 XML Source & Preview -->
+    <section class="card" id="section-source">
+      <div class="source-actions">
+        <button type="button" id="btn-read-tab" class="btn btn-secondary btn-full">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 8h6M7 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Ανάγνωση UBL XML από την καρτέλα</span>
+        </button>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Επιλογή ή μεταφορά αρχείου UBL XML">
+          <input type="file" id="xml-file-input" accept=".xml,application/xml,text/xml" hidden />
+          <svg class="icon icon-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 13V4m0 0L6.75 7.25M10 4l3.25 3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 13.5v1A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span id="drop-zone-text">Σύρετε αρχείο <strong>.xml (UBL 2.1)</strong> ή πατήστε για επιλογή</span>
+        </div>
+      </div>
+
+      <div id="source-status" class="status-line hidden" role="status"></div>
+
+      <!-- Compact Invoice & KIMDIS Preview -->
+      <div id="invoice-preview" class="preview-box hidden">
+        <div class="preview-header">
+          <div class="preview-title-wrap">
+            <span class="preview-inv-num" id="prev-inv-num">—</span>
+            <span class="preview-date" id="prev-inv-date">—</span>
+          </div>
+          <span class="badge" id="prev-type-badge">—</span>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-row">
+            <span class="label">Ανάδοχος</span>
+            <span class="value" id="prev-supplier">—</span>
+          </div>
+          <div class="preview-row">
+            <span class="label">ΑΔΑΜ</span>
+            <span class="value mono" id="prev-adam">—</span>
+          </div>
+          <div class="preview-row">
+            <span class="label">Ποσά</span>
+            <span class="value" id="prev-amounts">—</span>
+          </div>
+          <div class="preview-row" id="prev-kimdis-row">
+            <span class="label">ΚΗΜΔΗΣ</span>
+            <span class="value" id="prev-kimdis">—</span>
+          </div>
+        </div>
+
+        <div class="preview-footer">
+          <span class="muted-note" id="prev-detect-source"></span>
+          <button type="button" id="btn-toggle-manual" class="link-btn">Επεξεργασία σύμβασης</button>
+        </div>
+      </div>
+
+      <!-- Non-blocking KIMDIS Warning Banner -->
+      <div id="kimdis-warning" class="warning-banner hidden" role="alert">
+        <div class="warning-content">
+          <div class="warning-text" id="kimdis-warning-text">
+            Αδυναμία σύνδεσης με ΚΗΜΔΗΣ — προσπαθήστε αργότερα ή συμπληρώστε χειροκίνητα.
+          </div>
+          <div class="warning-detail hidden" id="kimdis-warning-detail"></div>
+        </div>
+        <div class="warning-actions">
+          <button type="button" id="btn-grant-kimdis" class="btn btn-warning-sm hidden">
+            Άδεια ΚΗΜΔΗΣ
+          </button>
+          <button type="button" id="btn-retry-kimdis" class="btn btn-warning-sm">
+            Επανάληψη ΚΗΜΔΗΣ
+          </button>
+        </div>
+      </div>
+
+      <!-- Fallback / Manual Contract Override Fields -->
+      <div id="manual-contract-panel" class="manual-panel hidden">
+        <div class="manual-panel-title">Στοιχεία Σύμβασης / Ανάθεσης</div>
+        <div class="field-group">
+          <label for="manual-title">Τίτλος Σύμβασης/Ανάθεσης</label>
+          <input type="text" id="manual-title" placeholder="π.χ. Προμήθεια πετρελαίου θέρμανσης" />
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="manual-contract-num">Αριθμός Σύμβασης/Πρωτοκόλλου</label>
+            <input type="text" id="manual-contract-num" placeholder="π.χ. 12345/10-12-2026" />
+          </div>
+          <div class="field-group">
+            <label for="manual-act-type">Τύπος Πράξης</label>
+            <select id="manual-act-type">
+              <option value="auto">Αυτόματα από ΑΔΑΜ</option>
+              <option value="σύμβαση">Σύμβαση</option>
+              <option value="ανάθεση">Ανάθεση</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="manual-kind-select">Είδος Παραλαβής</label>
+          <select id="manual-kind-select">
+            <option value="auto">Αυτόματος εντοπισμός</option>
+            <option value="promitheia">Προμήθεια (1 σελίδα)</option>
+            <option value="ypiresia">Υπηρεσία (2 σελίδες)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Directorate, Director, Supervisor & Certificate Mode -->
+    <section class="card" id="section-profile">
+      <div class="field-group">
+        <label for="directorate-name">Διεύθυνση / Υπηρεσία</label>
+        <input type="text" id="directorate-name" placeholder="π.χ. Τεχνικών Υπηρεσιών" autocomplete="off" />
+      </div>
+
+      <div class="sub-block">
+        <div class="sub-block-label">Διευθυντής / Διευθύντρια</div>
+        <div class="grid-3">
+          <input type="text" id="director-name" placeholder="Ονοματεπώνυμο" autocomplete="off" />
+          <input type="email" id="director-email" placeholder="Email" autocomplete="off" />
+          <input type="tel" id="director-phone" placeholder="Τηλέφωνο" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <div class="sub-block-label">Επιβλέπων / Επιβλέπουσα</div>
+        <div class="grid-3">
+          <input type="text" id="supervisor-name" placeholder="Ονοματεπώνυμο" autocomplete="off" />
+          <input type="email" id="supervisor-email" placeholder="Email" autocomplete="off" />
+          <input type="tel" id="supervisor-phone" placeholder="Τηλέφωνο" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="radio-group" role="radiogroup" aria-label="Είδος Παραλαβής">
+        <label class="radio-pill is-checked">
+          <input type="radio" name="invoice-type" value="auto" checked />
+          <span>Αυτόματος εντοπισμός</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="invoice-type" value="promitheia" />
+          <span>Προμήθεια (1 σελίδα)</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="invoice-type" value="ypiresia" />
+          <span>Υπηρεσία (2 σελίδες)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Section 3: Collapsible Custom DOCX Template -->
+    <details class="card template-details" id="section-template">
+      <summary class="template-summary">
+        <span>Υπόδειγμα Word (.docx)</span>
+        <span class="template-badge" id="template-status-badge">Προεπιλεγμένο</span>
+      </summary>
+      <div class="template-body">
+        <div class="template-info" id="template-info">
+          Χρησιμοποιείται το ενσωματωμένο υπόδειγμα <code>paralavi.docx</code>.
+        </div>
+        <div class="template-actions">
+          <label class="btn btn-secondary btn-sm" for="docx-template-input">
+            Επιλογή προσαρμοσμένου .docx
+          </label>
+          <input type="file" id="docx-template-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+          <button type="button" id="btn-reset-template" class="btn btn-ghost btn-sm hidden">
+            Επαναφορά προεπιλογής
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Primary Action & Feedback -->
+    <footer class="footer-bar">
+      <div id="generate-feedback" class="feedback hidden" role="status"></div>
+      <button type="button" id="btn-generate" class="btn btn-primary btn-full" disabled>
+        <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 3.5h6.5L15.5 7.5V16a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M11 3.5V8h4.5M7.5 11.5l1.75 1.75L12.75 9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Δημιουργία Βεβαίωσης (.docx)</span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="lib/pizzip.min.js"></script>
+  <script src="ubl_parser.js"></script>
+  <script src="docx_generator.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

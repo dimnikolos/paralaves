@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Βεβαίωση Παραλαβής B2G (UBL 2.1 → DOCX)",
+  "short_name": "Παραλαβή B2G",
+  "version": "1.0.0",
+  "description": "Ανάγνωση ελληνικών B2G ηλεκτρονικών τιμολογίων (UBL 2.1 XML), εμπλουτισμός από ΚΗΜΔΗΣ και δημιουργία βεβαίωσης παραλαβής (.docx).",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "paralavi-b2g@municipality.gr",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Δημιουργία Βεβαίωσης Παραλαβής (.docx)",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://cerpp.eprocurement.gov.gr/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  }
+}

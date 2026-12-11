@@ -1,0 +1,33 @@
+# Build & store distribution packages (rebuilt with `python package_stores.py`)
+dist/
+*.zip
+*.xpi
+*.crx
+*.pem
+
+# Real / sample e-invoices & generated acceptance certificates (avoid leaking real AFM/URLs)
+Invoice.xml
+*.xml
+Epsilon Digital.html
+*_βεβαίωση_παραλαβής.docx
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node / Web-ext
+node_modules/
+web-ext-artifacts/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
