@@ -13,6 +13,7 @@ Guidance for coding agents working on this repository.
 - `paralavi.docx` — Master 2-page generic Word template.
 - `package_stores.py` — Builds store-ready ZIPs in `dist/` for Chrome Web Store, Edge Add-ons, and Firefox AMO (`python package_stores.py`).
 - `generate_certificates.py` — Standalone Python CLI for HTML invoice visualizations.
+- `docs/` — Static GitHub Pages site (`index.html`, `privacy.html`, `styles.css`, `.nojekyll`).
 - `README.md`, `PRIVACY.md` — Documentation, disclaimer, and store privacy policy.
 
 ## Parity Rules

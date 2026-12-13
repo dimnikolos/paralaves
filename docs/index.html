@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Βεβαίωση Παραλαβής B2G — Επέκταση Chrome, Edge &amp; Firefox</title>
+  <meta name="description" content="Αυτόνομη, 100% τοπική επέκταση περιηγητή για ελληνικά B2G ηλεκτρονικά τιμολόγια (UBL 2.1 XML &amp; HTML), εμπλουτισμό από ΚΗΜΔΗΣ και δημιουργία βεβαίωσης παραλαβής (.docx)." />
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon128.png" alt="Βεβαίωση Παραλαβής B2G" />
+        <span>Βεβαίωση Παραλαβής B2G</span>
+      </a>
+      <nav class="nav" aria-label="Κύρια πλοήγηση">
+        <a href="#workflow">Πώς λειτουργεί</a>
+        <a href="#features">Δυνατότητες</a>
+        <a href="#placeholders">Υπόδειγμα Word</a>
+        <a href="#install">Εγκατάσταση</a>
+        <a href="privacy.html">Πολιτική Απορρήτου</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-eyebrow">Manifest V3 · Chrome · Microsoft Edge · Mozilla Firefox</div>
+          <h1>Βεβαίωση Παραλαβής B2G απευθείας από το ηλεκτρονικό τιμολόγιο</h1>
+          <p class="hero-lead">
+            Αυτόνομη επέκταση περιηγητή για Δήμους και Δημόσιους Φορείς. Διαβάζει ελληνικά B2G
+            ηλεκτρονικά τιμολόγια (<strong>UBL 2.1 XML</strong> &amp; <strong>HTML</strong>),
+            ανακτά τα στοιχεία σύμβασης/ανάθεσης από το <strong>ΚΗΜΔΗΣ</strong> με τοπική μνήμη
+            και δημιουργεί έτοιμη βεβαίωση παραλαβής σε <strong>Word (.docx)</strong> —
+            100% τοπικά στον υπολογιστή σας.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Οδηγίες Εγκατάστασης</a>
+            <a class="btn btn-secondary" href="privacy.html">Πολιτική Απορρήτου</a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill is-green">100% Τοπική Επεξεργασία (Client-Side)</span>
+            <span class="pill">Χωρίς Server · Χωρίς Trackers</span>
+            <span class="pill">Προσαρμόσιμο Υπόδειγμα .docx</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="container">
+        <h2 class="section-heading">Πώς λειτουργεί σε 3 βήματα</h2>
+        <p class="section-sub">Η επέκταση οργανώνει καθαρά τη ροή εργασίας σε 3 ξεχωριστές ενότητες μέσα στο popup.</p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="step-badge">1</div>
+            <h3>Τιμολόγιο (XML / HTML)</h3>
+            <p>
+              Ανάγνωση με 1 κλικ από την ενεργή καρτέλα προβολής (π.χ. Epsilon Digital UBL 2.1 XML ή
+              EntersoftOne / SoftOne ECOS / Impact HTML) ή με Drag &amp; Drop τοπικού αρχείου
+              <code>.xml</code> / <code>.html</code>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="step-badge">2</div>
+            <h3>Σύμβαση / Ανάθεση (ΚΗΜΔΗΣ)</h3>
+            <p>
+              Αυτόματη αναζήτηση στο ΚΗΜΔΗΣ Open Data API για συμβάσεις (<code>SYMV</code>) και
+              αναθέσεις (<code>AWRD</code>), απευθείας σύνδεσμος <strong>PDF ΚΗΜΔΗΣ</strong>,
+              και μόνιμη τοπική μνήμη ανά ΑΔΑΜ ώστε επαναλαμβανόμενα τιμολόγια να γεμίζουν ακαριαία.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="step-badge">3</div>
+            <h3>Βεβαίωση Παραλαβής (.docx)</h3>
+            <p>
+              Αποθηκεύει τα στοιχεία της υπηρεσίας και των υπογραφόντων, εντοπίζει αυτόματα
+              <strong>Προμήθεια (1 σελίδα)</strong> ή <strong>Υπηρεσία (2 σελίδες)</strong> και
+              παράγει μορφοποιημένο αρχείο Word με τον πίνακα ειδών και συνόλων.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <h2 class="section-heading">Βασικές δυνατότητες</h2>
+        <p class="section-sub">Σχεδιασμένη για την καθημερινή λειτουργία των οικονομικών και τεχνικών υπηρεσιών.</p>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Πολλαπλές πηγές B2G τιμολογίων</h3>
+            <ul>
+              <li><strong>UBL 2.1 XML:</strong> Αυτόματος εντοπισμός συνδέσμου λήψης στην καρτέλα (<code>Save as UBL 2.1</code>, <code>fileType=4</code>, <code>.xml</code>).</li>
+              <li><strong>SoftOne ECOS / Impact HTML:</strong> Απευθείας ανάγνωση από σελίδες προβολής χωρίς XML (π.χ. <code>einvoice.s1ecos.gr</code>, <code>einvoice.impact.gr</code>).</li>
+              <li><strong>Τοπικά αρχεία:</strong> Drag &amp; Drop ή επιλογή <code>.xml</code> και <code>.html</code>.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Ανθεκτική σύνδεση με ΚΗΜΔΗΣ</h3>
+            <ul>
+              <li>Υποστήριξη τόσο συμβάσεων (<code>SYMV</code> → <code>/contract</code>) όσο και αναθέσεων (<code>AWRD</code> → <code>/auction</code>).</li>
+              <li>Μόνιμη τοπική cache 1 έτους (έως 500 ΑΔΑΜ) — αποθηκεύει και τυχόν χειροκίνητες συμπληρώσεις για μηδενικές καθυστερήσεις.</li>
+              <li>Αυτόματη μορφοποίηση πρωτοκόλλου (<code>n/dd-mm-yyyy</code>) και 1-click σύνδεσμος στο επίσημο PDF της πράξης.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Έξυπνη συμπλήρωση για κάθε Δήμο / Φορέα</h3>
+            <ul>
+              <li>Εξάγει αυτόματα επωνυμία, διεύθυνση έδρας, Τ.Κ. και πόλη του φορέα από το τιμολόγιο.</li>
+              <li>Προσαρμόζει γραμματικά τις διατυπώσεις (<em>Δήμος / φορέας</em>, <em>σύμβαση / ανάθεση</em>, <em>προμήθεια / υπηρεσία</em>).</li>
+              <li>Για προμήθειες αφαιρεί αυτόματα τη 2η σελίδα (βεβαίωση επιβλέποντα) διατηρώντας άθικτη τη σελιδοποίηση.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Δικό σας Υπόδειγμα Word (.docx)</h3>
+            <ul>
+              <li>Μέσα από το popup μπορείτε να κάνετε <strong>Λήψη υποδείγματος</strong> (<code>paralavi.docx</code>).</li>
+              <li>Προσθέστε το λογότυπο του φορέα σας ή προσαρμόστε το κείμενο στο Word διατηρώντας τα <code>{{...}}</code> placeholders.</li>
+              <li>Ανεβάστε το προσαρμοσμένο <code>.docx</code> — αποθηκεύεται τοπικά στον browser και επαναφέρεται οποτεδήποτε.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="placeholders">
+      <div class="container">
+        <h2 class="section-heading">Υποστηριζόμενα Placeholders Υποδείγματος (.docx)</h2>
+        <p class="section-sub">Όλα τα placeholders χρησιμοποιούν διπλά άγκιστρα <code>{{...}}</code> και αντικαθίστανται διατηρώντας τη γραμματοσειρά και τη μορφοποίηση του Word.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Placeholder</th>
+                <th>Περιγραφή</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>{{MUNICIPALITY}}</code></td>
+                <td>Όνομα Δήμου ή Δημόσιου Φορέα (αποφεύγει διπλό «ΔΗΜΟΣ» και προσαρμόζει το «του Δήμου / του φορέα»).</td>
+              </tr>
+              <tr>
+                <td><code>{{MUNICIPALITY_ADDRESS}}</code></td>
+                <td>Επίσημη ταχυδρομική διεύθυνση έδρας του φορέα.</td>
+              </tr>
+              <tr>
+                <td><code>{{MUNICIPALITY_PC, MUNICIPALITY_CITY}}</code></td>
+                <td>Τ.Κ. και πόλη φορέα (υποστηρίζονται και ξεχωριστά ως <code>{{MUNICIPALITY_PC}}</code> και <code>{{MUNICIPALITY_CITY}}</code>).</td>
+              </tr>
+              <tr>
+                <td><code>{{DIRECTORATE_NAME}}</code></td>
+                <td>Διεύθυνση / Υπηρεσία (αφαιρεί διπλό «ΔΙΕΥΘΥΝΣΗ»/«ΔΙΕΥΘΥΝΣΗΣ» αν υπάρχει ήδη στο κείμενο).</td>
+              </tr>
+              <tr>
+                <td><code>{{DIRECTOR_NAME}}</code>, <code>{{DIRECTOR_EMAIL}}</code>, <code>{{DIRECTOR_PHONE}}</code></td>
+                <td>Στοιχεία Διευθυντή / Διευθύντριας.</td>
+              </tr>
+              <tr>
+                <td><code>{{SUPERVISOR_NAME}}</code>, <code>{{SUPERVISOR_EMAIL}}</code>, <code>{{SUPERVISOR_PHONE}}</code></td>
+                <td>Στοιχεία Επιβλέποντα / Επιβλέπουσας (για υπηρεσίες — 2 σελίδες).</td>
+              </tr>
+              <tr>
+                <td><code>{{INVOICE_NUMBER}}</code>, <code>{{INVOICE_DATE}}</code></td>
+                <td>Αριθμός παραστατικού (π.χ. <code>ΤΔΑ-Β 52949</code>) και ημερομηνία έκδοσης (<code>DD/MM/YYYY</code>).</td>
+              </tr>
+              <tr>
+                <td><code>{{CORP_NAME}}</code></td>
+                <td>Επωνυμία αναδόχου / προμηθευτή.</td>
+              </tr>
+              <tr>
+                <td><code>{{ADAM}}</code>, <code>{{TENDER_NUM}}</code>, <code>{{TENDER_TITLE}}</code></td>
+                <td>Κωδικός ΑΔΑΜ, αριθμός σύμβασης/πρωτοκόλλου (<code>n/dd-mm-yyyy</code>) και τίτλος σύμβασης/ανάθεσης.</td>
+              </tr>
+              <tr>
+                <td><code>{{CONTRACT_TYPE}}</code>, <code>{{ACT_TYPE}}</code>, <code>{{ACT_TYPE_GEN}}</code></td>
+                <td>Είδος (<em>προμήθεια</em> / <em>υπηρεσία</em>) και τύπος πράξης (<em>σύμβαση(ς)</em> / <em>ανάθεση(ς)</em>).</td>
+              </tr>
+              <tr>
+                <td><code>{{PRODUCTS}}</code></td>
+                <td>Αντικαθίσταται με μορφοποιημένο πίνακα ειδών τιμολογίου, ΦΠΑ και συγκεντρωτικών συνόλων.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <h2 class="section-heading">Εγκατάσταση</h2>
+        <p class="section-sub">Η επέκταση διατίθεται για Chrome, Microsoft Edge και Mozilla Firefox.</p>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Google Chrome &amp; Microsoft Edge</h3>
+            <ol>
+              <li>Κατεβάστε το αποθετήριο (ή το πακέτο της έκδοσης).</li>
+              <li>Ανοίξτε <code>chrome://extensions</code> (ή <code>edge://extensions</code>).</li>
+              <li>Ενεργοποιήστε το <strong>Developer mode</strong>.</li>
+              <li>Πατήστε <strong>Load unpacked</strong> και επιλέξτε τον φάκελο <code>extension/</code>.</li>
+            </ol>
+          </article>
+
+          <article class="card">
+            <h3>Mozilla Firefox</h3>
+            <ol>
+              <li>Κατεβάστε το αποθετήριο (ή το πακέτο <code>.zip</code> για Firefox).</li>
+              <li>Ανοίξτε <code>about:debugging#/runtime/this-firefox</code>.</li>
+              <li>Πατήστε <strong>Load Temporary Add-on…</strong> και επιλέξτε το <code>extension-firefox/manifest.json</code>.</li>
+              <li>Στην πρώτη χρήση, πατήστε <strong>Άδεια ΚΗΜΔΗΣ</strong> αν το ζητήσει ο Firefox.</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="disclaimer">
+      <div class="container">
+        <div class="disclaimer-box" role="note">
+          <h2>Αποποίηση Ευθύνης</h2>
+          <p>
+            Η επέκταση παρέχεται «ως έχει» (AS IS) και λειτουργεί αποκλειστικά ως υποβοηθητικό
+            εργαλείο σύνταξης εγγράφων. Ο χρήστης φέρει την αποκλειστική ευθύνη να ελέγχει
+            προσεκτικά την ακρίβεια και πληρότητα όλων των στοιχείων (ποσά, περιγραφές, ΑΔΑΜ,
+            στοιχεία σύμβασης, κείμενο βεβαίωσης) πριν την υπογραφή και υποβολή οποιουδήποτε
+            παραγόμενου εγγράφου.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Βεβαίωση Παραλαβής B2G (UBL 2.1 / HTML → DOCX)</span>
+      <div class="footer-links">
+        <a href="privacy.html">Πολιτική Απορρήτου</a>
+        <a href="#placeholders">Υπόδειγμα Word</a>
+        <a href="#install">Εγκατάσταση</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

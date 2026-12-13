@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Πολιτική Απορρήτου — Βεβαίωση Παραλαβής B2G</title>
+  <meta name="description" content="Πολιτική απορρήτου της επέκτασης περιηγητή Βεβαίωση Παραλαβής B2G (UBL 2.1 / HTML → DOCX)." />
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon128.png" alt="Βεβαίωση Παραλαβής B2G" />
+        <span>Βεβαίωση Παραλαβής B2G</span>
+      </a>
+      <nav class="nav" aria-label="Κύρια πλοήγηση">
+        <a href="./">Αρχική</a>
+        <a href="privacy.html" aria-current="page">Πολιτική Απορρήτου</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="prose-card">
+      <h1>Πολιτική Απορρήτου</h1>
+      <p class="prose-meta">Βεβαίωση Παραλαβής B2G (UBL 2.1 / HTML → DOCX) · Τελευταία ενημέρωση: Δεκέμβριος 2026</p>
+
+      <p>
+        Η επέκταση περιηγητή <strong>«Βεβαίωση Παραλαβής B2G (UBL 2.1 → DOCX)»</strong> λειτουργεί
+        αποκλειστικά τοπικά στον περιηγητή του χρήστη (client-side) και <strong>δεν συλλέγει,
+        δεν αποθηκεύει σε εξωτερικούς διακομιστές και δεν κοινοποιεί σε τρίτους</strong> κανένα
+        προσωπικό δεδομένο ή στοιχείο χρήσης.
+      </p>
+
+      <h2>1. Επεξεργασία αρχείων τιμολογίων &amp; δημιουργία <code>.docx</code></h2>
+      <ul>
+        <li>
+          Η ανάγνωση των ελληνικών B2G ηλεκτρονικών τιμολογίων σε μορφή <strong>UBL 2.1 XML</strong>
+          ή <strong>HTML</strong> (από την ενεργή καρτέλα προβολής ή από τοπικό αρχείο
+          <code>.xml</code> / <code>.html</code>) και η δημιουργία της βεβαίωσης παραλαβής
+          (<code>.docx</code>) εκτελούνται <strong>εξ ολοκλήρου τοπικά</strong> στη συσκευή του χρήστη.
+        </li>
+        <li>
+          Τα περιεχόμενα των τιμολογίων δεν αποστέλλονται σε κανέναν διακομιστή του δημιουργού της επέκτασης.
+        </li>
+      </ul>
+
+      <h2>2. Επικοινωνία με το ΚΗΜΔΗΣ Open Data API</h2>
+      <ul>
+        <li>
+          Η μόνη εξωτερική δικτυακή κλήση που πραγματοποιεί η επέκταση είναι προς τη δημόσια διεπαφή
+          Ανοικτών Δεδομένων του ΚΗΜΔΗΣ
+          (<code>https://cerpp.eprocurement.gov.gr/khmdhs-opendata/contract</code> για συμβάσεις
+          <code>SYMV</code> και <code>/auction</code> για αναθέσεις <code>AWRD</code>), αποστέλλοντας
+          αποκλειστικά τον δημόσιο κωδικό <strong>ΑΔΑΜ</strong> της πράξης για την ανάκτηση του τίτλου,
+          του αριθμού πρωτοκόλλου και του είδους σύμβασης.
+        </li>
+      </ul>
+
+      <h2>3. Τοπική αποθήκευση (<code>storage.local</code>)</h2>
+      <p>
+        Η επέκταση αποθηκεύει τοπικά στον περιηγητή σας (<code>chrome.storage.local</code> /
+        <code>browser.storage.local</code>) μόνο:
+      </p>
+      <ul>
+        <li>Τα στοιχεία προφίλ που συμπληρώνετε (Διεύθυνση/Υπηρεσία, Διευθυντής, Επιβλέπων και προτιμώμενος τρόπος εντοπισμού).</li>
+        <li>Τυχόν προσαρμοσμένο υπόδειγμα <code>.docx</code> που επιλέγετε να ανεβάσετε.</li>
+        <li>Τοπική μνήμη (cache) μεταδεδομένων συμβάσεων/αναθέσεων ανά ΑΔΑΜ για αποφυγή περιττών κλήσεων στο ΚΗΜΔΗΣ.</li>
+      </ul>
+      <p>
+        Όλα τα παραπάνω παραμένουν αποκλειστικά στη συσκευή σας και διαγράφονται αυτόματα με την
+        απεγκατάσταση της επέκτασης.
+      </p>
+
+      <h2>4. Ανάλυση χρήσης &amp; διαφημίσεις</h2>
+      <p>
+        Η επέκταση δεν περιέχει trackers, cookies παρακολούθησης, analytics ή κώδικα τρίτων από
+        απομακρυσμένους διακομιστές.
+      </p>
+
+      <h2>5. Αποποίηση Ευθύνης</h2>
+      <p>
+        Η επέκταση παρέχεται «ως έχει» (AS IS) ως υποβοηθητικό εργαλείο. Ο χρήστης φέρει την
+        αποκλειστική ευθύνη ελέγχου της ακρίβειας και πληρότητας κάθε παραγόμενου εγγράφου πριν
+        την υπογραφή και υποβολή του.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Βεβαίωση Παραλαβής B2G (UBL 2.1 / HTML → DOCX)</span>
+      <div class="footer-links">
+        <a href="./">Επιστροφή στην αρχική</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
