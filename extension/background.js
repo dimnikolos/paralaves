@@ -6,11 +6,12 @@
 "use strict";
 
 const KIMDIS_CONTRACT_API_URL = "https://cerpp.eprocurement.gov.gr/khmdhs-opendata/contract";
-const KIMDIS_TIMEOUT_MS = 12000;
+const KIMDIS_AUCTION_API_URL = "https://cerpp.eprocurement.gov.gr/khmdhs-opendata/auction";
+const KIMDIS_TIMEOUT_MS = 7000;
 const KIMDIS_MAX_RETRIES = 2;
 const KIMDIS_CACHE_KEY = "paralavi_kimdis_cache_v1";
-const KIMDIS_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const KIMDIS_CACHE_MAX_ENTRIES = 200;
+const KIMDIS_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year
+const KIMDIS_CACHE_MAX_ENTRIES = 500;
 
 const inFlightRequests = new Map();
 let rateLimitUntil = 0;
@@ -33,6 +34,23 @@ function parseRetryAfterMs(headerVal) {
   return null;
 }
 
+function formatContractNumber(rawNum, signedDate) {
+  let num = cleanWhitespace(rawNum);
+  if (!num) return "";
+  // Normalize trailing slash date (e.g. "51146/30/12/2025" -> "51146/30-12-2025")
+  const slashDateMatch = num.match(/^(.+?)[/-](\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (slashDateMatch) {
+    const d = slashDateMatch[2].padStart(2, "0");
+    const mo = slashDateMatch[3].padStart(2, "0");
+    return `${slashDateMatch[1]}/${d}-${mo}-${slashDateMatch[4]}`;
+  }
+  if (!num.includes("/") && signedDate) {
+    const dashedDate = signedDate.replace(/\//g, "-");
+    return `${num}/${dashedDate}`;
+  }
+  return num;
+}
+
 async function getCachedContract(adam) {
   try {
     const stored = await chrome.storage.local.get(KIMDIS_CACHE_KEY);
@@ -42,6 +60,12 @@ async function getCachedContract(adam) {
     if (!entry || !entry.contract) return null;
     if (Date.now() - (entry.savedAt || 0) > KIMDIS_CACHE_TTL_MS) {
       return null;
+    }
+    if (entry.contract.contractNumber) {
+      entry.contract.contractNumber = formatContractNumber(
+        entry.contract.contractNumber,
+        entry.contract.signedDate || ""
+      );
     }
     return entry.contract;
   } catch (_err) {
@@ -93,7 +117,27 @@ function formatDateGreek(rawDate) {
   return text;
 }
 
+function extractCodeValue(field) {
+  if (!field) return "";
+  if (typeof field === "string") return cleanWhitespace(field);
+  if (Array.isArray(field)) {
+    return field.map(extractCodeValue).filter(Boolean).join(", ");
+  }
+  if (typeof field === "object") {
+    return cleanWhitespace(field.value || field.name || field.description || "");
+  }
+  return "";
+}
+
+function resolveKimdisEndpoint(cleanAdam) {
+  if (cleanAdam.includes("AWRD")) {
+    return KIMDIS_AUCTION_API_URL;
+  }
+  return KIMDIS_CONTRACT_API_URL;
+}
+
 async function executeKimdisFetch(cleanAdam) {
+  const apiUrl = resolveKimdisEndpoint(cleanAdam);
   for (let attempt = 0; attempt <= KIMDIS_MAX_RETRIES; attempt++) {
     // Respect short active rate-limit window if within auto-retry budget
     const waitNeeded = rateLimitUntil - Date.now();
@@ -116,7 +160,7 @@ async function executeKimdisFetch(cleanAdam) {
     const timerId = setTimeout(() => controller.abort(), KIMDIS_TIMEOUT_MS);
 
     try {
-      const response = await fetch(KIMDIS_CONTRACT_API_URL, {
+      const response = await fetch(apiUrl, {
         method: "POST",
         credentials: "omit",
         cache: "no-store",
@@ -172,41 +216,26 @@ async function executeKimdisFetch(cleanAdam) {
       }
 
       const item = content[0] || {};
-      const signedDate = formatDateGreek(item.contractSignedDate || "");
-      let contractNumber = cleanWhitespace(item.contractNumber || "");
-      if (contractNumber && !contractNumber.includes("/") && signedDate) {
-        contractNumber = `${contractNumber}/${signedDate}`;
-      }
+      const signedDate = formatDateGreek(
+        item.contractSignedDate ||
+          item.decisionDate ||
+          item.awardDate ||
+          item.protocolDate ||
+          item.submissionDate ||
+          ""
+      );
+      const contractNumber = formatContractNumber(
+        item.contractNumber || item.protocolNumber || item.decisionNumber || "",
+        signedDate
+      );
 
-      const contractType =
-        item.contractType && typeof item.contractType === "object"
-          ? cleanWhitespace(item.contractType.value || "")
-          : "";
-
-      const procedureType =
-        item.procedureType && typeof item.procedureType === "object"
-          ? cleanWhitespace(item.procedureType.value || "")
-          : "";
-
-      const totalCostWithoutVAT =
-        item.totalCostWithoutVAT !== null && item.totalCostWithoutVAT !== undefined
-          ? Number(item.totalCostWithoutVAT)
-          : null;
-
-      const totalCostWithVAT =
-        item.totalCostWithVAT !== null && item.totalCostWithVAT !== undefined
-          ? Number(item.totalCostWithVAT)
-          : null;
+      const contractType = extractCodeValue(item.contractType);
 
       const contract = {
         adam: cleanWhitespace(item.referenceNumber || cleanAdam),
-        title: cleanWhitespace(item.title || ""),
+        title: cleanWhitespace(item.title || item.subject || ""),
         contractNumber,
-        signedDate,
         contractType,
-        procedureType,
-        totalCostWithoutVAT: Number.isFinite(totalCostWithoutVAT) ? totalCostWithoutVAT : null,
-        totalCostWithVAT: Number.isFinite(totalCostWithVAT) ? totalCostWithVAT : null,
       };
 
       await setCachedContract(cleanAdam, contract);
@@ -233,6 +262,31 @@ async function executeKimdisFetch(cleanAdam) {
     found: false,
     error: "Αδυναμία σύνδεσης με το ΚΗΜΔΗΣ Open Data API.",
   };
+}
+
+async function saveManualContract(adam, partial) {
+  const cleanAdam = cleanWhitespace(adam).toUpperCase();
+  if (!cleanAdam || !partial || typeof partial !== "object") {
+    return { ok: false };
+  }
+
+  const title = cleanWhitespace(partial.title || "");
+  const contractNumber = formatContractNumber(partial.contractNumber || "", "");
+  const contractType = cleanWhitespace(partial.contractType || "");
+  if (!title && !contractNumber && !contractType) {
+    return { ok: false };
+  }
+
+  const existing = (await getCachedContract(cleanAdam)) || {};
+  const merged = {
+    adam: cleanAdam,
+    title: title || existing.title || "",
+    contractNumber: contractNumber || existing.contractNumber || "",
+    contractType: contractType || existing.contractType || "",
+  };
+
+  await setCachedContract(cleanAdam, merged);
+  return { ok: true, contract: merged };
 }
 
 async function fetchKimdisContract(adam, options = {}) {
@@ -287,6 +341,18 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           ok: false,
           found: false,
           error: (err && err.message) || "Απρόσμενο σφάλμα ΚΗΜΔΗΣ.",
+        })
+      );
+    return true;
+  }
+
+  if (message.type === "SAVE_CONTRACT_CACHE") {
+    saveManualContract(message.adam, message.contract)
+      .then((result) => sendResponse(result))
+      .catch((err) =>
+        sendResponse({
+          ok: false,
+          error: (err && err.message) || "Αποτυχία αποθήκευσης σύμβασης στη μνήμη.",
         })
       );
     return true;

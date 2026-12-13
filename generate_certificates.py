@@ -102,11 +102,7 @@ class ContractData:
     adam: str = ""
     title: str = ""
     contract_number: str = ""
-    signed_date: str = ""
     contract_type: str = ""
-    total_cost_without_vat: Optional[Decimal] = None
-    total_cost_with_vat: Optional[Decimal] = None
-    procedure_type: str = ""
 
 
 @dataclass
@@ -623,37 +619,26 @@ def fetch_kimdis_contract(adam: str, timeout: int = 12) -> Optional[ContractData
     item = content[0]
     signed_date = format_date_greek(item.get("contractSignedDate") or "")
     contract_num = clean_whitespace(str(item.get("contractNumber") or ""))
-    if contract_num and "/" not in contract_num and signed_date:
-        contract_num = f"{contract_num}/{signed_date}"
+    slash_date_match = re.match(r"^(.+?)[/-](\d{1,2})/(\d{1,2})/(\d{4})$", contract_num)
+    if slash_date_match:
+        contract_num = (
+            f"{slash_date_match.group(1)}/"
+            f"{slash_date_match.group(2).zfill(2)}-"
+            f"{slash_date_match.group(3).zfill(2)}-"
+            f"{slash_date_match.group(4)}"
+        )
+    elif contract_num and "/" not in contract_num and signed_date:
+        contract_num = f"{contract_num}/{signed_date.replace('/', '-')}"
 
     contract_type = ""
     if isinstance(item.get("contractType"), dict):
         contract_type = clean_whitespace(str(item["contractType"].get("value") or ""))
 
-    procedure_type = ""
-    if isinstance(item.get("procedureType"), dict):
-        procedure_type = clean_whitespace(str(item["procedureType"].get("value") or ""))
-
-    cost_wo = (
-        Decimal(str(item["totalCostWithoutVAT"]))
-        if item.get("totalCostWithoutVAT") is not None
-        else None
-    )
-    cost_w = (
-        Decimal(str(item["totalCostWithVAT"]))
-        if item.get("totalCostWithVAT") is not None
-        else None
-    )
-
     return ContractData(
         adam=clean_whitespace(str(item.get("referenceNumber") or adam)),
         title=clean_whitespace(str(item.get("title") or "")),
         contract_number=contract_num,
-        signed_date=signed_date,
         contract_type=contract_type,
-        total_cost_without_vat=cost_wo,
-        total_cost_with_vat=cost_w,
-        procedure_type=procedure_type,
     )
 
 
@@ -1540,11 +1525,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"  Τίτλος         : {contract.title or '-'}")
         print(f"  Αρ. Σύμβασης   : {contract.contract_number or '-'}")
         print(f"  Είδος          : {contract.contract_type or '-'}")
-        if contract.total_cost_without_vat is not None:
-            print(
-                f"  Αξία Σύμβασης  : "
-                f"{format_greek_currency(contract.total_cost_without_vat)} (χωρίς ΦΠΑ)"
-            )
 
     if warnings:
         print("\n=== Προειδοποιήσεις ===")

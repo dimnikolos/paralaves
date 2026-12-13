@@ -37,6 +37,8 @@ const els = {
   sourceStatus: document.getElementById("source-status"),
 
   invoicePreview: document.getElementById("invoice-preview"),
+  sectionContract: document.getElementById("section-contract"),
+  contractStatusBadge: document.getElementById("contract-status-badge"),
   prevInvNum: document.getElementById("prev-inv-num"),
   prevInvDate: document.getElementById("prev-inv-date"),
   prevTypeBadge: document.getElementById("prev-type-badge"),
@@ -50,6 +52,7 @@ const els = {
   kimdisWarning: document.getElementById("kimdis-warning"),
   kimdisWarningText: document.getElementById("kimdis-warning-text"),
   kimdisWarningDetail: document.getElementById("kimdis-warning-detail"),
+  linkKimdisDoc: document.getElementById("link-kimdis-doc"),
   btnRetryKimdis: document.getElementById("btn-retry-kimdis"),
 
   manualPanel: document.getElementById("manual-contract-panel"),
@@ -69,6 +72,7 @@ const els = {
 
   templateStatusBadge: document.getElementById("template-status-badge"),
   templateInfo: document.getElementById("template-info"),
+  btnDownloadTemplate: document.getElementById("btn-download-template"),
   docxTemplateInput: document.getElementById("docx-template-input"),
   btnResetTemplate: document.getElementById("btn-reset-template"),
 
@@ -126,13 +130,33 @@ async function injectedFindAndFetchUblXml() {
     return null;
   }
 
+  function findEcosHtmlDoc(docs) {
+    for (const doc of docs) {
+      if (doc.querySelector("#aadeView, .elise-document-card, .InvoicesDocDetailed")) {
+        return doc;
+      }
+    }
+    return null;
+  }
+
   const docs = collectDocs();
   const found = findUblAnchor(docs);
   if (!found) {
+    const htmlDoc = findEcosHtmlDoc(docs);
+    if (htmlDoc && htmlDoc.documentElement) {
+      const cleanTitle = (htmlDoc.title || "Invoice").trim();
+      return {
+        ok: true,
+        format: "html",
+        content: htmlDoc.documentElement.outerHTML,
+        filename: cleanTitle.toLowerCase().endsWith(".html") ? cleanTitle : `${cleanTitle}.html`,
+        sourceUrl: htmlDoc.URL || "",
+      };
+    }
     return {
       ok: false,
       code: "NO_LINK",
-      error: "Δεν βρέθηκε σύνδεσμος λήψης UBL 2.1 XML στην ενεργή σελίδα.",
+      error: "Δεν βρέθηκε σύνδεσμος UBL 2.1 XML ή υποστηριζόμενη προβολή τιμολογίου στην ενεργή σελίδα.",
     };
   }
 
@@ -326,10 +350,18 @@ function renderTemplateStatus() {
   }
 }
 
+function buildKimdisAttachmentUrl(adam) {
+  const clean = UBLParser.cleanWhitespace(adam).toUpperCase();
+  if (!clean) return "";
+  const resource = clean.includes("AWRD") ? "auction" : "contract";
+  return `https://cerpp.eprocurement.gov.gr/khmdhs-opendata/${resource}/attachment/${encodeURIComponent(clean)}`;
+}
+
 function renderPreviewAndWarnings() {
   const inv = state.invoice;
   if (!inv) {
     els.invoicePreview.classList.add("hidden");
+    els.sectionContract.classList.add("hidden");
     els.kimdisWarning.classList.add("hidden");
     els.manualPanel.classList.add("hidden");
     els.btnGenerate.disabled = true;
@@ -338,6 +370,7 @@ function renderPreviewAndWarnings() {
 
   els.btnGenerate.disabled = false;
   els.invoicePreview.classList.remove("hidden");
+  els.sectionContract.classList.remove("hidden");
 
   const selectedType = getSelectedInvoiceType();
   const explicitType = selectedType === "auto" ? null : selectedType;
@@ -362,25 +395,30 @@ function renderPreviewAndWarnings() {
   const totStr = UBLParser.formatGreekCurrency(inv.totalAmount, inv.currency);
   els.prevAmounts.textContent = `Καθαρό ${netStr} + ΦΠΑ ${vatStr} = ${totStr} (${inv.items.length} είδη)`;
 
-  // KIMDIS preview line & warning banner
+  // KIMDIS / Contract section status pill, summary & warning banner
   if (state.kimdisStatus === "loading") {
-    els.prevKimdis.textContent = "Αναζήτηση στο ΚΗΜΔΗΣ...";
+    els.contractStatusBadge.textContent = "Αναζήτηση…";
+    els.contractStatusBadge.className = "status-pill";
+    els.prevKimdis.textContent = "Αναζήτηση στοιχείων στο ΚΗΜΔΗΣ...";
     els.kimdisWarning.classList.add("hidden");
   } else if (state.kimdisStatus === "found" && state.contract) {
     const numPart = state.contract.contractNumber ? `[${state.contract.contractNumber}] ` : "";
-    const cacheTag = state.kimdisFromCache ? " (από μνήμη)" : "";
-    els.prevKimdis.textContent = `${numPart}${state.contract.title || "Βρέθηκε σύμβαση"}${cacheTag}`;
+    els.contractStatusBadge.textContent = state.kimdisFromCache ? "Τοπική μνήμη" : "ΚΗΜΔΗΣ";
+    els.contractStatusBadge.className = `status-pill ${state.kimdisFromCache ? "is-cache" : "is-kimdis"}`;
+    els.prevKimdis.textContent = `${numPart}${state.contract.title || "Βρέθηκε εγγραφή"}`;
     els.kimdisWarning.classList.add("hidden");
   } else if (state.kimdisStatus === "error" || state.kimdisStatus === "not_found") {
     const isNotFound = state.kimdisStatus === "not_found";
+    els.contractStatusBadge.textContent = isNotFound ? "Δεν βρέθηκε" : "Χειροκίνητα";
+    els.contractStatusBadge.className = "status-pill is-warn";
     els.prevKimdis.textContent = isNotFound
-      ? "Δεν βρέθηκε εγγραφή σύμβασης στο ΚΗΜΔΗΣ"
-      : "Μη διαθέσιμο (χειροκίνητη συμπλήρωση)";
+      ? "Δεν βρέθηκε εγγραφή στο ΚΗΜΔΗΣ"
+      : "Μη διαθέσιμο — συμπληρώστε χειροκίνητα παρακάτω";
 
     els.kimdisWarningText.textContent = KIMDIS_WARNING_DEFAULT;
     if (isNotFound) {
       els.kimdisWarningDetail.textContent =
-        `Δεν βρέθηκε σύμβαση στο ΚΗΜΔΗΣ για τον ΑΔΑΜ ${inv.adam} (π.χ. ανάθεση AWRD).`;
+        `Δεν βρέθηκε εγγραφή στο ΚΗΜΔΗΣ για τον ΑΔΑΜ ${inv.adam}.`;
       els.kimdisWarningDetail.classList.remove("hidden");
     } else if (state.kimdisError) {
       els.kimdisWarningDetail.textContent = state.kimdisError;
@@ -391,7 +429,9 @@ function renderPreviewAndWarnings() {
     els.kimdisWarning.classList.remove("hidden");
     state.manualOpen = true;
   } else if (state.kimdisStatus === "no_adam") {
-    els.prevKimdis.textContent = "Δεν υπάρχει ΑΔΑΜ στο XML";
+    els.contractStatusBadge.textContent = "Χωρίς ΑΔΑΜ";
+    els.contractStatusBadge.className = "status-pill is-warn";
+    els.prevKimdis.textContent = "Δεν υπάρχει κωδικός ΑΔΑΜ στο τιμολόγιο";
     els.kimdisWarningText.textContent = KIMDIS_WARNING_DEFAULT;
     els.kimdisWarningDetail.textContent =
       "Δεν εντοπίστηκε κωδικός ΑΔΑΜ στο τιμολόγιο — συμπληρώστε τα στοιχεία σύμβασης χειροκίνητα.";
@@ -400,12 +440,22 @@ function renderPreviewAndWarnings() {
     els.btnRetryKimdis.classList.add("hidden");
     state.manualOpen = true;
   } else {
+    els.contractStatusBadge.textContent = "—";
+    els.contractStatusBadge.className = "status-pill";
     els.prevKimdis.textContent = "—";
     els.kimdisWarning.classList.add("hidden");
   }
 
   if (state.kimdisStatus !== "no_adam") {
     els.btnRetryKimdis.classList.remove("hidden");
+  }
+
+  if (inv.adam) {
+    els.linkKimdisDoc.href = buildKimdisAttachmentUrl(inv.adam);
+    els.linkKimdisDoc.classList.remove("hidden");
+  } else {
+    els.linkKimdisDoc.classList.add("hidden");
+    els.linkKimdisDoc.removeAttribute("href");
   }
 
   els.prevDetectSource.textContent = `Εντοπισμός: ${detected.source}`;
@@ -510,10 +560,10 @@ async function lookupKimdis(adam, { forceRefresh = false } = {}) {
   }
 }
 
-async function handleXmlLoaded(xmlString, sourceLabel) {
+async function handleXmlLoaded(rawString, sourceLabel) {
   setGenerateFeedback("");
   try {
-    const parsed = UBLParser.parseUblXml(xmlString);
+    const parsed = UBLParser.parseInvoiceContent(rawString);
     state.invoice = parsed;
     state.contract = null;
     state.manualOpen = false;
@@ -567,12 +617,14 @@ async function readUblFromActiveTab({ silent = false } = {}) {
     });
 
     const outcome = results && results[0] && results[0].result;
-    if (outcome && outcome.ok && outcome.xml) {
-      await handleXmlLoaded(outcome.xml, `${outcome.filename || "Invoice.xml"} (από την καρτέλα)`);
+    const rawContent = outcome && (outcome.xml || outcome.content);
+    if (outcome && outcome.ok && rawContent) {
+      const defaultName = outcome.format === "html" ? "Invoice.html" : "Invoice.xml";
+      await handleXmlLoaded(rawContent, `${outcome.filename || defaultName} (από την καρτέλα)`);
     } else if (!silent) {
       setSourceStatus(
         (outcome && outcome.error) ||
-          "Δεν βρέθηκε σύνδεσμος UBL 2.1 XML στην ενεργή σελίδα.",
+          "Δεν βρέθηκε σύνδεσμος UBL 2.1 XML ή υποστηριζόμενη προβολή τιμολογίου στην ενεργή σελίδα.",
         "error"
       );
     }
@@ -654,6 +706,54 @@ function handleCustomTemplateFile(file) {
   reader.readAsArrayBuffer(file);
 }
 
+async function downloadActiveTemplate() {
+  els.btnDownloadTemplate.disabled = true;
+  setGenerateFeedback("");
+  try {
+    const isCustom = Boolean(state.customTemplate && state.customTemplate.base64);
+    const filename = isCustom ? state.customTemplate.name || "paralavi.docx" : "paralavi.docx";
+    let base64;
+    if (isCustom) {
+      base64 = state.customTemplate.base64;
+    } else {
+      const url = chrome.runtime.getURL("assets/paralavi.docx");
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`Αποτυχία φόρτωσης προεπιλεγμένου υποδείγματος (HTTP ${resp.status}).`);
+      }
+      base64 = arrayBufferToBase64(await resp.arrayBuffer());
+    }
+
+    const dlResp = await chrome.runtime.sendMessage({
+      type: "DOWNLOAD_DOCX",
+      base64,
+      filename,
+    });
+
+    if (!dlResp || !dlResp.ok) {
+      const dataUrl =
+        "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," +
+        base64;
+      await chrome.downloads.download({
+        url: dataUrl,
+        filename,
+        conflictAction: "uniquify",
+        saveAs: false,
+      });
+    }
+
+    setGenerateFeedback(`Αποθηκεύτηκε το υπόδειγμα: ${filename}`, "success");
+  } catch (err) {
+    console.error("Template download error:", err);
+    setGenerateFeedback(
+      `Σφάλμα λήψης υποδείγματος: ${(err && err.message) || err}`,
+      "error"
+    );
+  } finally {
+    els.btnDownloadTemplate.disabled = false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Generate & Download DOCX
 // ---------------------------------------------------------------------------
@@ -667,12 +767,47 @@ async function generateAndDownloadDocx() {
     const profile = getProfileFromInputs();
     const explicitType = profile.selectedType === "auto" ? null : profile.selectedType;
     const actOverride = els.manualActType.value === "auto" ? "" : els.manualActType.value;
+    const manualTitleVal = els.manualTitle.value.trim();
+    const manualNumVal = els.manualContractNum.value.trim();
+
+    // Persist manually entered/edited contract metadata per ADAM (SYMV/AWRD) to avoid future KIMDIS hits
+    if (state.invoice.adam && (manualTitleVal || manualNumVal)) {
+      const prevTitle = (state.contract && state.contract.title) || "";
+      const prevNum = (state.contract && state.contract.contractNumber) || "";
+      if (!state.contract || manualTitleVal !== prevTitle || manualNumVal !== prevNum) {
+        const mappedType =
+          explicitType === "promitheia"
+            ? "Προμήθειες"
+            : explicitType === "ypiresia"
+              ? "Υπηρεσίες"
+              : (state.contract && state.contract.contractType) || "";
+        try {
+          const saveResp = await chrome.runtime.sendMessage({
+            type: "SAVE_CONTRACT_CACHE",
+            adam: state.invoice.adam,
+            contract: {
+              title: manualTitleVal,
+              contractNumber: manualNumVal,
+              contractType: mappedType,
+            },
+          });
+          if (saveResp && saveResp.ok && saveResp.contract) {
+            state.contract = saveResp.contract;
+            state.kimdisStatus = "found";
+            state.kimdisFromCache = true;
+            renderPreviewAndWarnings();
+          }
+        } catch (_cacheErr) {
+          // Non-fatal
+        }
+      }
+    }
 
     const { context, warnings: ctxWarnings } = UBLParser.buildCertificateContext(state.invoice, {
       invoiceType: explicitType,
       contract: state.contract,
-      titleOverride: els.manualTitle.value.trim(),
-      contractNumberOverride: els.manualContractNum.value.trim(),
+      titleOverride: manualTitleVal,
+      contractNumberOverride: manualNumVal,
       actTypeOverride: actOverride,
       directorate: profile,
     });
@@ -806,6 +941,8 @@ function bindEvents() {
   });
 
   // Custom template controls
+  els.btnDownloadTemplate.addEventListener("click", downloadActiveTemplate);
+
   els.docxTemplateInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) handleCustomTemplateFile(file);

@@ -592,6 +592,10 @@
     const buyerStartsWithDimos = UBL.stripAccents(buyerNameRaw).startsWith("δημος ");
     const municipalityNoPrefix = UBL.cleanMunicipalityForPrefix(buyerNameRaw);
     const municipalityValue = municipalityNoPrefix || buyerNameRaw || "ΑΡΤΑΙΩΝ";
+    const municipalityAddress = UBL.cleanWhitespace(ctx.invoice && ctx.invoice.buyerAddress);
+    const municipalityPc = UBL.cleanWhitespace(ctx.invoice && ctx.invoice.buyerPostalCode);
+    const municipalityCity = UBL.cleanWhitespace(ctx.invoice && ctx.invoice.buyerCity);
+    const municipalityPcCity = [municipalityPc, municipalityCity].filter(Boolean).join(", ");
 
     const displayInvNum =
       UBL.formatDisplayInvoiceNumber(ctx.invoice && ctx.invoice.invoiceNumber) ||
@@ -629,6 +633,22 @@
       },
     ]);
 
+    // Handle 'του Δήμου {{MUNICIPALITY}}' for municipalities and non-municipality buyers
+    contextualReplacements.push([
+      /(του\s+Δήμου\s+)\{\{MUNICIPALITY\}\}/g,
+      (m) => {
+        if (buyerStartsWithDimos) return `${m[1]}${municipalityNoPrefix}`;
+        if (buyerNameRaw) return `του φορέα ${buyerNameRaw}`;
+        return `${m[1]}Αρταίων`;
+      },
+    ]);
+
+    // Omit leading comma if {{MUNICIPALITY_CITY}} is empty before ", {{INVOICE_DATE}}"
+    contextualReplacements.push([
+      /\{\{MUNICIPALITY_CITY\}\},\s*(?=\{\{INVOICE_DATE\}\})/g,
+      () => (municipalityCity ? `${municipalityCity}, ` : ""),
+    ]);
+
     // Grammatical case of {{ACT_TYPE}}
     contextualReplacements.push([
       /(της με αριθμ\.\s*[^\n]*?\s+)\{\{ACT_TYPE\}\}/g,
@@ -649,6 +669,10 @@
     const literalReplacements = [
       ["{{SUPERVISOR_CLAUSE}}", supervisorClause],
       ["{{MUNICIPALITY}}", municipalityValue],
+      ["{{MUNICIPALITY_ADDRESS}}", municipalityAddress],
+      ["{{MUNICIPALITY_PC, MUNICIPALITY_CITY}}", municipalityPcCity],
+      ["{{MUNICIPALITY_PC}}", municipalityPc],
+      ["{{MUNICIPALITY_CITY}}", municipalityCity],
       ["{{DIRECTORATE_NAME}}", dirNameRaw],
       ["{{DIRECTOR_NAME}}", directorName],
       ["{{DIRECTOR_EMAIL}}", directorEmail],
@@ -665,16 +689,6 @@
       ["{{TENDER_NUM}}", ctx.contractNumber],
       ["{{ADAM}}", ctx.adam],
       ["{{CORP_NAME}}", ctx.supplierName],
-      // Legacy [...] placeholders for older custom templates
-      ["[Ημερομηνία τιμολογίου]", ctx.issueDate],
-      ["[ΑΔΑΜ ΣΥΜΒΑΣΗΣ]", ctx.adam],
-      ["[ΕΠΩΝΥΜΙΑ]", ctx.supplierName],
-      ["[Τίτλος]", ctx.title],
-      ["[υπηρεσία/προμήθεια]", ctx.kindAcc],
-      ["[υπηρεσία]", ctx.kindAcc],
-      ["[εργασιών/προϊόντων]", ctx.itemsGen],
-      ["[σύμβασης/ανάθεσης]", ctx.actGen],
-      ["[σύμβαση/ανάθεση]", ctx.actAcc],
     ];
 
     const tablePlaceholderParagraphs = [];
@@ -684,7 +698,7 @@
       let text = getParagraphText(p);
       if (!text) continue;
 
-      if (text.includes("{{PRODUCTS}}") || text.includes("[πίνακας από τιμολόγιο]")) {
+      if (text.includes("{{PRODUCTS}}")) {
         tablePlaceholderParagraphs.push(p);
         continue;
       }
@@ -700,24 +714,6 @@
         if (text.includes(target)) {
           replaceInParagraphPreservingRuns(p, target, value, false);
           text = getParagraphText(p);
-        }
-      }
-
-      if (text.includes("[κενό για συμπλήρωση]")) {
-        replaceInParagraphPreservingRuns(
-          p,
-          /(αριθμ\.\s*)\[κενό για συμπλήρωση\]/g,
-          (m) => `${m[1]}${ctx.contractNumber}`,
-          true
-        );
-        replaceInParagraphPreservingRuns(
-          p,
-          /(επιβλέποντα της υπηρεσίας\s*)\[κενό για συμπλήρωση\]/g,
-          (m) => `${m[1]}${supervisorBodyName}`,
-          true
-        );
-        if (getParagraphText(p).includes("[κενό για συμπλήρωση]")) {
-          replaceInParagraphPreservingRuns(p, "[κενό για συμπλήρωση]", UBL.BLANK_FILL_LINE, false);
         }
       }
     }

@@ -8,30 +8,38 @@
 </head>
 <body>
   <div class="app">
-    <!-- Section 1: UBL 2.1 XML Source & Preview -->
+    <!-- Section 1: Invoice (UBL 2.1 XML / ECOS HTML) -->
     <section class="card" id="section-source">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-step">1</span>
+          <h2 class="section-title">Τιμολόγιο</h2>
+        </div>
+        <span class="section-subtitle">UBL 2.1 XML / HTML</span>
+      </div>
+
       <div class="source-actions">
         <button type="button" id="btn-read-tab" class="btn btn-secondary btn-full">
           <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9Z" stroke="currentColor" stroke-width="1.5"/>
             <path d="M7 8h6M7 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <span>Ανάγνωση UBL XML από την καρτέλα</span>
+          <span>Ανάγνωση τιμολογίου από την καρτέλα</span>
         </button>
 
-        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Επιλογή ή μεταφορά αρχείου UBL XML">
-          <input type="file" id="xml-file-input" accept=".xml,application/xml,text/xml" hidden />
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Επιλογή ή μεταφορά αρχείου τιμολογίου XML ή HTML">
+          <input type="file" id="xml-file-input" accept=".xml,.html,.htm,application/xml,text/xml,text/html" hidden />
           <svg class="icon icon-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M10 13V4m0 0L6.75 7.25M10 4l3.25 3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M4 13.5v1A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <span id="drop-zone-text">Σύρετε αρχείο <strong>.xml (UBL 2.1)</strong> ή πατήστε για επιλογή</span>
+          <span id="drop-zone-text">Σύρετε αρχείο <strong>.xml (UBL 2.1)</strong> ή <strong>.html</strong> ή πατήστε για επιλογή</span>
         </div>
       </div>
 
       <div id="source-status" class="status-line hidden" role="status"></div>
 
-      <!-- Compact Invoice & KIMDIS Preview -->
+      <!-- Invoice-only Preview -->
       <div id="invoice-preview" class="preview-box hidden">
         <div class="preview-header">
           <div class="preview-title-wrap">
@@ -54,15 +62,28 @@
             <span class="label">Ποσά</span>
             <span class="value" id="prev-amounts">—</span>
           </div>
-          <div class="preview-row" id="prev-kimdis-row">
-            <span class="label">ΚΗΜΔΗΣ</span>
-            <span class="value" id="prev-kimdis">—</span>
-          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="preview-footer">
+    <!-- Section 2: Contract / Award (KIMDIS & Local Cache) -->
+    <section class="card hidden" id="section-contract">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-step">2</span>
+          <h2 class="section-title">Σύμβαση / Ανάθεση (ΚΗΜΔΗΣ)</h2>
+        </div>
+        <span class="status-pill" id="contract-status-badge">—</span>
+      </div>
+
+      <div class="contract-summary">
+        <div class="contract-summary-value" id="prev-kimdis">—</div>
+        <div class="contract-summary-footer">
           <span class="muted-note" id="prev-detect-source"></span>
-          <button type="button" id="btn-toggle-manual" class="link-btn">Επεξεργασία σύμβασης</button>
+          <div class="contract-footer-actions">
+            <a id="link-kimdis-doc" class="link-btn hidden" target="_blank" rel="noopener noreferrer">PDF ΚΗΜΔΗΣ ↗</a>
+            <button type="button" id="btn-toggle-manual" class="link-btn">Επεξεργασία σύμβασης</button>
+          </div>
         </div>
       </div>
 
@@ -86,7 +107,7 @@
 
       <!-- Fallback / Manual Contract Override Fields -->
       <div id="manual-contract-panel" class="manual-panel hidden">
-        <div class="manual-panel-title">Στοιχεία Σύμβασης / Ανάθεσης</div>
+        <div class="manual-panel-title">Χειροκίνητη επεξεργασία (αποθηκεύεται ανά ΑΔΑΜ)</div>
         <div class="field-group">
           <label for="manual-title">Τίτλος Σύμβασης/Ανάθεσης</label>
           <input type="text" id="manual-title" placeholder="π.χ. Προμήθεια πετρελαίου θέρμανσης" />
@@ -116,8 +137,16 @@
       </div>
     </section>
 
-    <!-- Section 2: Directorate, Director, Supervisor & Certificate Mode -->
+    <!-- Section 3: Acceptance Certificate (Signatories, Mode & Template) -->
     <section class="card" id="section-profile">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-step">3</span>
+          <h2 class="section-title">Βεβαίωση Παραλαβής</h2>
+        </div>
+        <span class="section-subtitle">Υπηρεσία &amp; Υπόδειγμα</span>
+      </div>
+
       <div class="field-group">
         <label for="directorate-name">Διεύθυνση / Υπηρεσία</label>
         <input type="text" id="directorate-name" placeholder="π.χ. Τεχνικών Υπηρεσιών" autocomplete="off" />
@@ -155,29 +184,32 @@
           <span>Υπηρεσία (2 σελίδες)</span>
         </label>
       </div>
-    </section>
 
-    <!-- Section 3: Collapsible Custom DOCX Template -->
-    <details class="card template-details" id="section-template">
-      <summary class="template-summary">
-        <span>Υπόδειγμα Word (.docx)</span>
-        <span class="template-badge" id="template-status-badge">Προεπιλεγμένο</span>
-      </summary>
-      <div class="template-body">
-        <div class="template-info" id="template-info">
-          Χρησιμοποιείται το ενσωματωμένο υπόδειγμα <code>paralavi.docx</code>.
+      <!-- Collapsible Custom DOCX Template inside Certificate Section -->
+      <details class="template-details template-embedded" id="section-template">
+        <summary class="template-summary">
+          <span>Υπόδειγμα Word (.docx)</span>
+          <span class="template-badge" id="template-status-badge">Προεπιλεγμένο</span>
+        </summary>
+        <div class="template-body">
+          <div class="template-info" id="template-info">
+            Χρησιμοποιείται το ενσωματωμένο υπόδειγμα <code>paralavi.docx</code>.
+          </div>
+          <div class="template-actions">
+            <button type="button" id="btn-download-template" class="btn btn-secondary btn-sm">
+              Λήψη υποδείγματος
+            </button>
+            <label class="btn btn-secondary btn-sm" for="docx-template-input">
+              Επιλογή προσαρμοσμένου .docx
+            </label>
+            <input type="file" id="docx-template-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            <button type="button" id="btn-reset-template" class="btn btn-ghost btn-sm hidden">
+              Επαναφορά προεπιλογής
+            </button>
+          </div>
         </div>
-        <div class="template-actions">
-          <label class="btn btn-secondary btn-sm" for="docx-template-input">
-            Επιλογή προσαρμοσμένου .docx
-          </label>
-          <input type="file" id="docx-template-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
-          <button type="button" id="btn-reset-template" class="btn btn-ghost btn-sm hidden">
-            Επαναφορά προεπιλογής
-          </button>
-        </div>
-      </div>
-    </details>
+      </details>
+    </section>
 
     <!-- Primary Action & Feedback -->
     <footer class="footer-bar">
@@ -189,6 +221,9 @@
         </svg>
         <span>Δημιουργία Βεβαίωσης (.docx)</span>
       </button>
+      <p class="disclaimer">
+        Η επέκταση λειτουργεί αποκλειστικά υποβοηθητικά. Ελέγξτε προσεκτικά όλα τα στοιχεία της παραγόμενης βεβαίωσης πριν την υπογραφή — η ευθύνη ορθότητας βαρύνει αποκλειστικά τον χρήστη.
+      </p>
     </footer>
   </div>
 
