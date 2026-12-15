@@ -1028,8 +1028,6 @@ def insert_invoice_table_at_paragraph(doc: Document, placeholder_paragraph, invo
             ):
                 cell = row.cells[c_idx]
                 cell.width = Cm(width_cm)
-                if r_idx % 2 == 1:
-                    _set_cell_shading(cell, "F9FAFB")
                 _populate_cell(
                     cell,
                     val,
@@ -1063,12 +1061,6 @@ def insert_invoice_table_at_paragraph(doc: Document, placeholder_paragraph, invo
         left_merged = row.cells[0].merge(row.cells[4])
         right_cell = row.cells[5]
         right_cell.width = Cm(col_widths_cm[5])
-        if is_grand_total:
-            _set_cell_shading(left_merged, "E8ECF1")
-            _set_cell_shading(right_cell, "E8ECF1")
-        else:
-            _set_cell_shading(left_merged, "F5F7FA")
-            _set_cell_shading(right_cell, "F5F7FA")
         _populate_cell(
             left_merged,
             label,
@@ -1218,8 +1210,23 @@ def render_certificate_docx(
         clean_whitespace(profile.supervisor_phone) if ctx.invoice_type == "ypiresia" else ""
     )
 
-    display_inv_num = (
+    raw_display_inv_num = (
         format_display_invoice_number(ctx.invoice.invoice_number) or BLANK_FILL_LINE
+    )
+    display_inv_num = re.sub(
+        r"^(.+?)[/-](\d{1,2})/(\d{1,2})/(\d{4})$",
+        lambda m: f"{m.group(1)}/{m.group(2).zfill(2)}-{m.group(3).zfill(2)}-{m.group(4)}",
+        raw_display_inv_num,
+    )
+    invoice_date_dashed = re.sub(
+        r"^(\d{1,2})/(\d{1,2})/(\d{4})$",
+        r"\1-\2-\3",
+        ctx.issue_date or "",
+    )
+    invoice_num_date_combined = (
+        display_inv_num
+        if invoice_date_dashed and display_inv_num.endswith(f"/{invoice_date_dashed}")
+        else f"{display_inv_num}/{invoice_date_dashed}"
     )
     supervisor_body_name = supervisor_name or (
         ctx.supervisor_cert if ctx.supervisor_cert != BLANK_FILL_LINE else BLANK_FILL_LINE
@@ -1247,6 +1254,11 @@ def render_certificate_docx(
         (
             r"(στη)ν?(\s+)\{\{ACT_TYPE\}\}",
             rf"\g<1>{'ν' if ctx.act_acc.startswith('α') else ''}\g<2>{ctx.act_acc}",
+        ),
+        # Format {{INVOICE_NUMBER}}/{{INVOICE_DATE}} as xx/dd-mm-yyyy (dashes in date)
+        (
+            r"\{\{INVOICE_NUMBER\}\}\s*/\s*\{\{INVOICE_DATE\}\}",
+            invoice_num_date_combined.replace("\\", "\\\\"),
         ),
     ]
 

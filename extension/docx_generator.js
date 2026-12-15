@@ -483,12 +483,10 @@
             : item.netAmountRaw || "-",
         ];
 
-        const shading = rIdx % 2 === 1 ? "F9FAFB" : null;
         rowValues.forEach((val, cIdx) => {
           tr.appendChild(
             buildCell(xmlDoc, val, {
               widthDxa: COL_WIDTHS_DXA[cIdx],
-              shading,
               bold: false,
               fontSizeHalfPt: 18,
               align: COL_ALIGNMENTS[cIdx],
@@ -531,14 +529,12 @@
       trPr.appendChild(createW(xmlDoc, "cantSplit"));
       tr.appendChild(trPr);
 
-      const shading = isGrandTotal ? "E8ECF1" : "F5F7FA";
       const fontSizeHalfPt = isGrandTotal ? 19 : 18; // 9.5pt vs 9pt
 
       tr.appendChild(
         buildCell(xmlDoc, label, {
           widthDxa: MERGED_LEFT_WIDTH_DXA,
           gridSpan: 5,
-          shading,
           bold: true,
           fontSizeHalfPt,
           align: "right",
@@ -548,7 +544,6 @@
         buildCell(xmlDoc, valueStr, {
           widthDxa: COL_WIDTHS_DXA[5],
           gridSpan: 1,
-          shading,
           bold: true,
           fontSizeHalfPt,
           align: "right",
@@ -597,9 +592,17 @@
     const municipalityCity = UBL.cleanWhitespace(ctx.invoice && ctx.invoice.buyerCity);
     const municipalityPcCity = [municipalityPc, municipalityCity].filter(Boolean).join(", ");
 
-    const displayInvNum =
+    const rawDisplayInvNum =
       UBL.formatDisplayInvoiceNumber(ctx.invoice && ctx.invoice.invoiceNumber) ||
       UBL.BLANK_FILL_LINE;
+    const displayInvNum = rawDisplayInvNum.replace(
+      /^(.+?)[/-](\d{1,2})\/(\d{1,2})\/(\d{4})$/,
+      (_, prefix, d, mo, y) => `${prefix}/${d.padStart(2, "0")}-${mo.padStart(2, "0")}-${y}`
+    );
+    const invoiceDateDashed = String(ctx.issueDate || "").replace(
+      /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,
+      "$1-$2-$3"
+    );
 
     const supervisorBodyName = supervisorName || UBL.BLANK_FILL_LINE;
     const supervisorClause = isYpiresia
@@ -647,6 +650,15 @@
     contextualReplacements.push([
       /\{\{MUNICIPALITY_CITY\}\},\s*(?=\{\{INVOICE_DATE\}\})/g,
       () => (municipalityCity ? `${municipalityCity}, ` : ""),
+    ]);
+
+    // Format {{INVOICE_NUMBER}}/{{INVOICE_DATE}} as xx/dd-mm-yyyy (dashes in date)
+    contextualReplacements.push([
+      /\{\{INVOICE_NUMBER\}\}\s*\/\s*\{\{INVOICE_DATE\}\}/g,
+      () =>
+        invoiceDateDashed && displayInvNum.endsWith(`/${invoiceDateDashed}`)
+          ? displayInvNum
+          : `${displayInvNum}/${invoiceDateDashed}`,
     ]);
 
     // Grammatical case of {{ACT_TYPE}}

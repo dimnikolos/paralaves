@@ -65,7 +65,7 @@ Organized into 3 numbered cards:
 
 1. **① Τιμολόγιο** — active-tab capture, `.xml`/`.html` drag-and-drop, and invoice preview.
 2. **② Σύμβαση / Ανάθεση (ΚΗΜΔΗΣ)** — visible once an invoice loads; displays status pill (`ΚΗΜΔΗΣ`, `Τοπική μνήμη`, `Αναζήτηση…`, `Χειροκίνητα` / `Δεν βρέθηκε` / `Χωρίς ΑΔΑΜ`), contract summary, direct `PDF ΚΗΜΔΗΣ ↗` link whenever an ADAM is present, retry banner, and editable fields persisted per ADAM.
-3. **③ Βεβαίωση Παραλαβής** — directorate/director/supervisor inputs, certificate mode pills, collapsible **Υπόδειγμα Word (.docx)** panel (download, upload custom `.docx`, reset), Generate button, and disclaimer.
+3. **③ Βεβαίωση Παραλαβής** — visible once an invoice loads; directorate/director/supervisor inputs, certificate mode pills, collapsible **Υπόδειγμα Word (.docx)** panel (download, upload custom `.docx`, reset), Generate button (disabled until an invoice is loaded), and disclaimer.
 
 ## Privacy & Git Hygiene
 

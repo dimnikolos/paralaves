@@ -38,6 +38,7 @@ const els = {
 
   invoicePreview: document.getElementById("invoice-preview"),
   sectionContract: document.getElementById("section-contract"),
+  sectionProfile: document.getElementById("section-profile"),
   contractStatusBadge: document.getElementById("contract-status-badge"),
   prevInvNum: document.getElementById("prev-inv-num"),
   prevInvDate: document.getElementById("prev-inv-date"),
@@ -362,6 +363,7 @@ function renderPreviewAndWarnings() {
   if (!inv) {
     els.invoicePreview.classList.add("hidden");
     els.sectionContract.classList.add("hidden");
+    els.sectionProfile.classList.add("hidden");
     els.kimdisWarning.classList.add("hidden");
     els.manualPanel.classList.add("hidden");
     els.btnGenerate.disabled = true;
@@ -371,6 +373,7 @@ function renderPreviewAndWarnings() {
   els.btnGenerate.disabled = false;
   els.invoicePreview.classList.remove("hidden");
   els.sectionContract.classList.remove("hidden");
+  els.sectionProfile.classList.remove("hidden");
 
   const selectedType = getSelectedInvoiceType();
   const explicitType = selectedType === "auto" ? null : selectedType;
@@ -560,6 +563,17 @@ async function lookupKimdis(adam, { forceRefresh = false } = {}) {
   }
 }
 
+function resetLoadedInvoiceState() {
+  clearRetryCooldown();
+  state.invoice = null;
+  state.contract = null;
+  state.kimdisStatus = "idle";
+  state.kimdisError = "";
+  state.kimdisFromCache = false;
+  state.manualOpen = false;
+  renderPreviewAndWarnings();
+}
+
 async function handleXmlLoaded(rawString, sourceLabel) {
   setGenerateFeedback("");
   try {
@@ -578,10 +592,7 @@ async function handleXmlLoaded(rawString, sourceLabel) {
 
     await lookupKimdis(parsed.adam);
   } catch (err) {
-    state.invoice = null;
-    state.contract = null;
-    state.kimdisStatus = "idle";
-    renderPreviewAndWarnings();
+    resetLoadedInvoiceState();
     setSourceStatus((err && err.message) || "Αποτυχία ανάγνωσης UBL XML.", "error");
   }
 }
@@ -596,13 +607,17 @@ async function readUblFromActiveTab({ silent = false } = {}) {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
     if (!tab || !tab.id) {
-      if (!silent) setSourceStatus("Δεν βρέθηκε ενεργή καρτέλα.", "error");
+      if (!silent) {
+        resetLoadedInvoiceState();
+        setSourceStatus("Δεν βρέθηκε ενεργή καρτέλα.", "error");
+      }
       return;
     }
 
     const url = tab.url || "";
     if (!/^https?:\/\//i.test(url)) {
       if (!silent) {
+        resetLoadedInvoiceState();
         setSourceStatus(
           "Η ενεργή καρτέλα δεν είναι ιστοσελίδα προβολής τιμολογίου. Σύρετε ένα τοπικό αρχείο .xml παρακάτω.",
           "error"
@@ -622,6 +637,7 @@ async function readUblFromActiveTab({ silent = false } = {}) {
       const defaultName = outcome.format === "html" ? "Invoice.html" : "Invoice.xml";
       await handleXmlLoaded(rawContent, `${outcome.filename || defaultName} (από την καρτέλα)`);
     } else if (!silent) {
+      resetLoadedInvoiceState();
       setSourceStatus(
         (outcome && outcome.error) ||
           "Δεν βρέθηκε σύνδεσμος UBL 2.1 XML ή υποστηριζόμενη προβολή τιμολογίου στην ενεργή σελίδα.",
@@ -630,6 +646,7 @@ async function readUblFromActiveTab({ silent = false } = {}) {
     }
   } catch (err) {
     if (!silent) {
+      resetLoadedInvoiceState();
       setSourceStatus(
         `Δεν ήταν δυνατή η ανάγνωση της καρτέλας (${(err && err.message) || err}). Χρησιμοποιήστε τοπικό αρχείο .xml.`,
         "error"
@@ -650,6 +667,7 @@ function readLocalXmlFile(file) {
     handleXmlLoaded(String(reader.result || ""), file.name);
   };
   reader.onerror = () => {
+    resetLoadedInvoiceState();
     setSourceStatus("Σφάλμα ανάγνωσης του τοπικού αρχείου XML.", "error");
   };
   reader.readAsText(file, "utf-8");
@@ -966,6 +984,7 @@ function bindEvents() {
 document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
   await loadSavedSettings();
+  renderPreviewAndWarnings();
   // Automatically probe the active tab silently on popup open
   await readUblFromActiveTab({ silent: true });
 });
